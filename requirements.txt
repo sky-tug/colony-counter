@@ -1,0 +1,8 @@
+opencv-python
+scikit-image
+numpy
+scipy
+pandas
+matplotlib
+pyyaml
+streamlit

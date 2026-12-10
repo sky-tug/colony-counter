@@ -1,0 +1,13 @@
+# Bütün parametreler burada. Kodun içine sabit sayı yazılmaz.
+seed: 42
+
+data:
+  root: data/agar/dataset          # .jpg ve .json dosyalarının olduğu klasör
+  splits_dir: data/splits
+  # AGAR_id_list.md: sayılabilir + düşük çözünürlük aralığı
+  id_first: 12994
+  id_last: 17417
+
+splits:
+  per_density_group: 50           # her yoğunluk grubundan seçilecek görüntü (3 grup -> 150)
+  dev_ratio: 0.6                  # her grubun %60'ı geliştirme, %40'ı test

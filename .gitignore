@@ -6,3 +6,5 @@ data/*
 !data/splits/*.txt
 results/cache/
 .DS_Store
+docs/Konusma_Metni.pdf
+docs/Savunma_Sorulari.pdf

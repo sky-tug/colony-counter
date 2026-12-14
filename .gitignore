@@ -7,3 +7,4 @@ data/*
 !data/splits/*.csv
 results/cache/
 .DS_Store
+docs/

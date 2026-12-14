@@ -1,18 +1,18 @@
-"""Bütün aşamaları uçtan uca bağlar. Ara çıktıları da döndürür (gösterim ve rapor için)."""
+"""Connects all stages end to end. Also returns the intermediate images (for the demo and the report)."""
 import cv2
 
 from colony import io, dish, preprocess, segment, separate, measure
 
 
 def to_channel(img, name):
-    """Renkli görüntüden işlenecek tek kanalı seçer."""
+    """Selects the single channel to process from the colour image."""
     if name == "gray":
         return cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    raise ValueError(f"Bilinmeyen kanal: {name}")
+    raise ValueError(f"Unknown channel: {name}")
 
 
 def run(img, cfg):
-    """img: okunan tam boyutlu BGR görüntü. Tespitler tam boyut koordinatında döner."""
+    """img: full-size BGR image. Detections are returned in full-size coordinates."""
     scale = cfg["io"]["scale"]
     small = io.resize(img, scale)
     gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
@@ -34,7 +34,7 @@ def run(img, cfg):
     elif s["method"] == "adaptive":
         binary, t = segment.adaptive_in_mask(work, mask, s["adaptive_block"], s["adaptive_C"], s["polarity"]), None
     else:
-        raise ValueError(f"Bilinmeyen eşikleme: {s['method']}")
+        raise ValueError(f"Unknown threshold method: {s['method']}")
     cleaned = segment.clean(binary, s["open_ksize"], s["close_ksize"])
 
     m = cfg["measure"]
@@ -43,7 +43,7 @@ def run(img, cfg):
     else:
         labels = measure.label_components(cleaned, m["connectivity"])
     dets = measure.regions(labels, m["min_area"], m["min_circularity"])
-    for d in dets:                                     # küçültülmüş -> tam boyut koordinatı
+    for d in dets:                                     # working scale -> full-size coordinates
         d["x"] /= scale
         d["y"] /= scale
 

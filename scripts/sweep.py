@@ -1,9 +1,9 @@
-"""Parametre taraması: bir parametreyi birkaç değerde dener, geliştirme kümesinde ölçer.
-Sadece dev kümesinde çalışır (test kümesine bakarak ayar yapmak sızıntıdır).
+"""Parameter sweep: tries one parameter at several values and measures on the development split.
+Runs on dev only (tuning by looking at the test split would be leakage).
 
-Çalıştırma örneği:
+Example:
     python scripts/sweep.py --param measure.min_circularity --values 0 0.3 0.5 0.6 0.7 0.8
-Çıktı: results/sweep_<param>.csv
+Output: results/sweep_<param>.csv
 """
 import argparse
 import copy
@@ -18,7 +18,7 @@ from colony import io, evaluate  # noqa: E402
 
 
 def set_param(cfg, dotted, value):
-    """'measure.min_circularity' gibi noktalı adla ayar değerini değiştirir."""
+    """Sets a config value by its dotted name, e.g. 'measure.min_circularity'."""
     *path, last = dotted.split(".")
     node = cfg
     for key in path:
@@ -40,7 +40,7 @@ def main():
         set_param(cfg, args.param, value)
         df = evaluate.evaluate_split(cfg, "dev")
         row = {args.param: value, **evaluate.summarize(df)}
-        for group in ["az", "orta", "yogun"]:
+        for group in ["sparse", "medium", "dense"]:
             row[f"F1_{group}"] = evaluate.summarize(df[df["density"] == group])["F1"]
         rows.append(row)
         print(row)

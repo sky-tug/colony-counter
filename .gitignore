@@ -4,7 +4,6 @@ __pycache__/
 data/*
 !data/splits/
 !data/splits/*.txt
+!data/splits/*.csv
 results/cache/
 .DS_Store
-docs/Konusma_Metni.pdf
-docs/Savunma_Sorulari.pdf

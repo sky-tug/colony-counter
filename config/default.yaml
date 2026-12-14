@@ -1,62 +1,62 @@
-# Bütün parametreler burada. Kodun içine sabit sayı yazılmaz.
+# All parameters live here. No numeric constant is hard-coded in the code.
 seed: 42
 
 data:
-  root: data/agar/dataset          # .jpg ve .json dosyalarının olduğu klasör
+  root: data/agar/dataset          # folder with the .jpg and .json files
   splits_dir: data/splits
-  # AGAR_id_list.md: sayılabilir + düşük çözünürlük aralığı
+  # AGAR_id_list.md: countable + lower-resolution id range
   id_first: 12994
   id_last: 17417
 
 splits:
-  per_density_group: 50           # her yoğunluk grubundan seçilecek görüntü (3 grup -> 150)
-  dev_ratio: 0.6                  # her grubun %60'ı geliştirme, %40'ı test
+  per_density_group: 50           # images picked from each density group (3 groups -> 150)
+  dev_ratio: 0.6                  # 60% of each group to development, 40% to test
 
 io:
-  scale: 0.25                     # işlem öncesi küçültme oranı (2048 -> 512)
+  scale: 0.25                     # downscale factor before processing (2048 -> 512)
 
 dish:
-  # Hough daire dönüşümü (küçültülmüş görüntü üzerinde)
-  blur_ksize: 9                   # kenar bulmadan önce ortanca süzgeç boyutu (tek sayı)
-  dp: 1.5                         # oylama ızgarasının çözünürlük oranı
-  canny_high: 100                 # Canny üst eşiği (alt eşik bunun yarısı)
-  accumulator_threshold: 40       # bir dairenin kabul edilmesi için gereken en az oy
-  min_radius_frac: 0.30           # yarıçap alt sınırı, görüntünün kısa kenarına oranla
-  max_radius_frac: 0.50           # yarıçap üst sınırı
-  margin_frac: 0.18               # kenar yansımalarını atmak için yarıçaptan kırpılacak pay (dev taramasında en iyi F1, 2026-12-12)
+  # Hough circle transform (on the downscaled image)
+  blur_ksize: 9                   # median filter size before edge detection (odd)
+  dp: 1.5                         # inverse resolution ratio of the accumulator
+  canny_high: 100                 # upper Canny threshold (lower one is half of it)
+  accumulator_threshold: 40       # minimum votes for a circle to be accepted
+  min_radius_frac: 0.30           # minimum radius, as a fraction of the image's short side
+  max_radius_frac: 0.50           # maximum radius
+  margin_frac: 0.18               # fraction of the radius cut off to drop rim reflections (best dev F1, 2026-12-12)
 
 preprocess:
-  illumination: median            # 2026-12-12: ablasyonda adaptive ile dev F1 0.827 (test sonrası seçildi, raporda açıkça belirtilir)
-  bg_ksize: 51                    # arka plan süzgeci boyutu (tek sayı); en büyük koloniden büyük olmalı
-  clahe: false                    # true: CLAHE ile kontrast iyileştirme
-  clahe_clip: 2.0                 # CLAHE kırpma sınırı
-  clahe_tile: 8                   # CLAHE döşeme sayısı (8 -> 8x8 döşeme)
+  illumination: median            # none | median. 2026-12-12: with adaptive, dev F1 0.827 in the ablation (chosen after the test run; disclosed in the report)
+  bg_ksize: 51                    # background filter size (odd); must be larger than the largest colony
+  clahe: false                    # true: contrast enhancement with CLAHE
+  clahe_clip: 2.0                 # CLAHE clip limit
+  clahe_tile: 8                   # CLAHE tiles per side (8 -> 8x8 tiles)
 
 segment:
-  channel: gray                   # A2 temel hat: gri görüntü
-  polarity: bright                # koloniler arka plandan açık renkli
-  method: adaptive                # otsu (genel) | adaptive (yerel); dev'de adaptive F1 0.781 > otsu 0.645
-  adaptive_block: 51              # uyarlamalı eşikte komşuluk boyutu (tek sayı)
-  adaptive_C: -5                  # eşik = yerel ortalama - C ; negatif C -> ortalamadan parlak olmalı
-  open_ksize: 3                   # açma için elips yapı elemanı boyutu (küçük gürültüyü siler)
-  close_ksize: 3                  # kapama için yapı elemanı boyutu (küçük delikleri kapatır)
+  channel: gray                   # grey-scale image
+  polarity: bright                # colonies are lighter than the background
+  method: adaptive                # otsu (global) | adaptive (local); dev F1: adaptive 0.781 > otsu 0.645
+  adaptive_block: 51              # neighbourhood size of the adaptive threshold (odd)
+  adaptive_C: -5                  # threshold = local mean - C ; negative C -> must be brighter than the mean
+  open_ksize: 3                   # elliptical element for opening (removes small noise)
+  close_ksize: 3                  # elliptical element for closing (fills small holes)
 
 separate:
-  watershed: false                # true: mesafe dönüşümü + havza ile değen kolonileri ayır
-  min_distance: 4                 # iki koloni merkezi (tepe) arasındaki en küçük uzaklık (piksel, küçük ölçekte)
+  watershed: false                # true: split touching colonies with distance transform + watershed
+  min_distance: 4                 # minimum distance between two colony centres (peaks), px at working scale
 
 measure:
-  connectivity: 8                 # bağlı bileşen komşuluğu (4 ya da 8)
-  min_area: 5                     # küçültülmüş görüntüde en küçük koloni alanı (piksel)
-  min_circularity: 0.5            # dev taramasında en iyi F1 (0.416), 2026-12-12
+  connectivity: 8                 # connected component neighbourhood (4 or 8)
+  min_area: 5                     # minimum colony area at working scale (px)
+  min_circularity: 0.5            # best dev F1 in the sweep (0.416), 2026-12-12
 
 robustness:
-  # Her bozulma tam boyutlu görüntüye uygulanır; ilk değer bozulmasız durumdur.
-  noise_sigma: [0, 10, 20, 40]          # Gauss gürültüsü standart sapması (gri düzey)
-  blur_sigma: [0, 4, 8, 16]             # Gauss bulanıklığı sigma (piksel, tam boyut)
-  contrast: [1.0, 0.7, 0.5, 0.3]        # kontrast çarpanı: ortalama + c * (görüntü - ortalama)
-  brightness: [0, -60, 60, 100]         # parlaklık kayması (gri düzey)
-  downscale: [1.0, 0.5, 0.25, 0.125]    # çözünürlük kaybı: küçült, sonra geri büyüt
+  # Each degradation is applied to the full-size image; the first value is the undegraded case.
+  noise_sigma: [0, 10, 20, 40]          # Gaussian noise standard deviation (grey levels)
+  blur_sigma: [0, 4, 8, 16]             # Gaussian blur sigma (px, full size)
+  contrast: [1.0, 0.7, 0.5, 0.3]        # contrast factor: mean + c * (image - mean)
+  brightness: [0, -60, 60, 100]         # brightness shift (grey levels)
+  downscale: [1.0, 0.5, 0.25, 0.125]    # resolution loss: downscale, then upscale back
 
 check:
-  n_images: 10                    # check_*.py kaç görüntüyü çizsin
+  n_images: 10                    # how many images check_*.py draws

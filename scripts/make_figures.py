@@ -1,9 +1,9 @@
-"""Rapor şekilleri.
-1. Seçilen görüntüler için ara aşamalar yan yana (başlıklı).
-2. Her parametre taraması için F1 / kesinlik / duyarlılık grafiği.
+"""Report figures.
+1. Intermediate stages side by side for the chosen images (with titles).
+2. An F1 / precision / recall plot for each parameter sweep.
 
-Çalıştırma: python scripts/make_figures.py --ids 13150 13237 13142
-Çıktı: results/figures/
+Run: python scripts/make_figures.py --ids 13150 13237 13142
+Output: results/figures/
 """
 import argparse
 import sys
@@ -34,12 +34,12 @@ def stage_figure(cfg, sample_id, out_dir):
     for d in res["detections"]:
         cv2.circle(result, (int(d["x"] * scale), int(d["y"] * scale)), 2, (0, 0, 255), -1)
 
-    panels = [("(a) girdi", cv2.cvtColor(st["small"], cv2.COLOR_BGR2RGB), None),
-              ("(b) kap maskesi", st["mask"], "gray"),
-              ("(c) ön işlenmiş", st["enhanced"], "gray"),
-              ("(d) eşikleme", st["binary"], "gray"),
-              ("(e) morfoloji", st["cleaned"], "gray"),
-              (f"(f) sonuç: {res['count']} / gerçek {len(boxes)}", cv2.cvtColor(result, cv2.COLOR_BGR2RGB), None)]
+    panels = [("(a) input", cv2.cvtColor(st["small"], cv2.COLOR_BGR2RGB), None),
+              ("(b) dish mask", st["mask"], "gray"),
+              ("(c) preprocessed", st["enhanced"], "gray"),
+              ("(d) threshold", st["binary"], "gray"),
+              ("(e) morphology", st["cleaned"], "gray"),
+              (f"(f) result: {res['count']} / true {len(boxes)}", cv2.cvtColor(result, cv2.COLOR_BGR2RGB), None)]
     fig, axes = plt.subplots(1, len(panels), figsize=(3 * len(panels), 3.3))
     for ax, (title, im, cmap) in zip(axes, panels):
         ax.imshow(im, cmap=cmap)
@@ -78,7 +78,7 @@ def main():
     for sample_id in args.ids:
         stage_figure(cfg, sample_id, out_dir)
     sweep_figures(out_dir)
-    print(f"Şekiller: {out_dir}/")
+    print(f"Figures: {out_dir}/")
 
 
 if __name__ == "__main__":

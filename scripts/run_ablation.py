@@ -1,8 +1,8 @@
-"""Ablasyon: son ayarlardan (config/default.yaml) başlayıp her aşamayı tek tek değiştirir.
-Her satır: o aşama olmasaydı (ya da diğer seçenek kullanılsaydı) dev kümesinde sonuç ne olurdu.
+"""Ablation: starts from the final settings (config/default.yaml) and changes one stage at a time.
+Each row: what the development result would be without that stage (or with the other option).
 
-Çalıştırma: python scripts/run_ablation.py
-Çıktı: results/ablation.csv
+Run: python scripts/run_ablation.py
+Output: results/ablation.csv
 """
 import copy
 import sys
@@ -16,21 +16,21 @@ from sweep import set_param  # noqa: E402  (scripts/sweep.py)
 
 
 def variants(cfg):
-    """(ad, değiştirilecek ayar, yeni değer) listesi. Değer son ayarın tersidir."""
+    """List of (name, setting to change, new value). The value is the opposite of the final setting."""
     illum = cfg["preprocess"]["illumination"]
     method = cfg["segment"]["method"]
     return [
-        ("son ayarlar", None, None),
-        ("aydınlatma düzeltme: " + ("kapalı" if illum == "median" else "açık"),
+        ("final settings", None, None),
+        ("illumination correction: " + ("off" if illum == "median" else "on"),
          "preprocess.illumination", "none" if illum == "median" else "median"),
-        ("CLAHE: " + ("kapalı" if cfg["preprocess"]["clahe"] else "açık"),
+        ("CLAHE: " + ("off" if cfg["preprocess"]["clahe"] else "on"),
          "preprocess.clahe", not cfg["preprocess"]["clahe"]),
-        ("eşikleme: " + ("adaptive" if method == "otsu" else "otsu"),
+        ("threshold: " + ("adaptive" if method == "otsu" else "otsu"),
          "segment.method", "adaptive" if method == "otsu" else "otsu"),
-        ("havza: " + ("kapalı" if cfg["separate"]["watershed"] else "açık"),
+        ("watershed: " + ("off" if cfg["separate"]["watershed"] else "on"),
          "separate.watershed", not cfg["separate"]["watershed"]),
-        ("dairesellik süzgeci yok", "measure.min_circularity", 0.0),
-        ("kenar payı 0.05", "dish.margin_frac", 0.05),
+        ("no circularity filter", "measure.min_circularity", 0.0),
+        ("dish margin 0.05", "dish.margin_frac", 0.05),
     ]
 
 
@@ -43,8 +43,8 @@ def main():
         if param:
             set_param(cfg, param, value)
         df = evaluate.evaluate_split(cfg, "dev")
-        row = {"varyant": name, **evaluate.summarize(df)}
-        for group in ["az", "orta", "yogun"]:
+        row = {"variant": name, **evaluate.summarize(df)}
+        for group in ["sparse", "medium", "dense"]:
             row[f"F1_{group}"] = evaluate.summarize(df[df["density"] == group])["F1"]
         rows.append(row)
         print(f"{name:35s} F1={row['F1']:.3f}  MAE={row['MAE']}")

@@ -1,15 +1,15 @@
-"""Alt küme seçimi ve dev/test bölümlemesi.
+"""Subset selection and dev/test split.
 
-Adımlar:
-1. Sayılabilir + düşük çözünürlüklü görüntülerin etiket dosyalarını oku.
-2. Her görüntünün koloni sayısını bul (etiket kutusu sayısı).
-3. Koloni sayısına göre üç yoğunluk grubu yap: az, orta, yoğun.
-   Sınırlar elle seçilmez; bütün görüntülerin 1/3 ve 2/3 yüzdelikleri kullanılır.
-4. Her gruptan eşit sayıda rastgele görüntü seç (sabit tohumla).
-5. Her grubu geliştirme ve test kümesine böl.
-6. dev.txt, test.txt ve özet tabloyu (subset.csv) kaydet.
+Steps:
+1. Read the label files of the countable, lower-resolution images.
+2. Get each image's colony count (number of label boxes).
+3. Make three density groups by colony count: sparse, medium, dense.
+   The limits are not chosen by hand; the 1/3 and 2/3 quantiles of all images are used.
+4. Pick the same number of random images from each group (fixed seed).
+5. Split each group into development and test.
+6. Save dev.txt, test.txt and the summary table (subset.csv).
 
-Çalıştırma: python scripts/make_splits.py
+Run: python scripts/make_splits.py
 """
 import json
 from pathlib import Path
@@ -25,7 +25,7 @@ def load_config(path="config/default.yaml"):
 
 
 def read_labels(root, first, last):
-    """Her görüntü için kimlik, koloni sayısı ve türleri içeren tablo döndürür."""
+    """Returns a table with id, colony count and species for every image."""
     rows = []
     for sample_id in range(first, last + 1):
         json_path = root / f"{sample_id}.json"
@@ -44,10 +44,10 @@ def read_labels(root, first, last):
 
 
 def add_density_group(df):
-    """Koloni sayısına göre az / orta / yoğun grubunu ekler (1/3 ve 2/3 yüzdelikleri)."""
+    """Adds the sparse / medium / dense group by colony count (1/3 and 2/3 quantiles)."""
     q1, q2 = np.quantile(df["count"], [1 / 3, 2 / 3])
-    df["density"] = np.where(df["count"] <= q1, "az",
-                    np.where(df["count"] <= q2, "orta", "yogun"))
+    df["density"] = np.where(df["count"] <= q1, "sparse",
+                    np.where(df["count"] <= q2, "medium", "dense"))
     return df, q1, q2
 
 
@@ -58,13 +58,13 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
 
     df = read_labels(root, cfg["data"]["id_first"], cfg["data"]["id_last"])
-    print(f"Okunan görüntü: {len(df)}")
+    print(f"Images read: {len(df)}")
     mismatch = (df["count"] != df["count_json"]).sum()
-    print(f"colonies_number ile kutu sayısı uyuşmayan: {mismatch}")
+    print(f"colonies_number differs from box count: {mismatch}")
 
-    df = df[df["count"] > 0].copy()          # kolonisiz görüntüler sayım için anlamsız
+    df = df[df["count"] > 0].copy()          # images without colonies are meaningless for counting
     df, q1, q2 = add_density_group(df)
-    print(f"Yoğunluk sınırları: az <= {q1:.0f} < orta <= {q2:.0f} < yogun")
+    print(f"Density limits: sparse <= {q1:.0f} < medium <= {q2:.0f} < dense")
 
     n = cfg["splits"]["per_density_group"]
     dev_ratio = cfg["splits"]["dev_ratio"]
@@ -81,11 +81,11 @@ def main():
         (out_dir / f"{split}.txt").write_text("\n".join(map(str, ids)) + "\n")
     subset.to_csv(out_dir / "subset.csv", index=False)
 
-    print("\nGrup ve küme başına görüntü sayısı:")
+    print("\nImages per group and split:")
     print(pd.crosstab(subset["density"], subset["split"], margins=True))
-    print("\nKoloni sayısı özeti (seçilen alt küme):")
+    print("\nColony count summary (selected subset):")
     print(subset.groupby("density")["count"].describe()[["min", "50%", "max"]])
-    print("\nTür dağılımı (seçilen alt küme):")
+    print("\nSpecies distribution (selected subset):")
     print(subset["classes"].value_counts())
 
 

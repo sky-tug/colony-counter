@@ -1,21 +1,21 @@
-"""Aydınlatma düzeltme ve kontrast iyileştirme.
+"""Illumination correction and contrast enhancement.
 
-Aydınlatma düzeltme: Arka plan yavaş değişir, koloniler küçüktür. Koloniden büyük
-bir ortanca süzgeç kolonileri siler, sadece arka planı (ışık dağılımını) bırakır:
-    arka_plan = ortanca(görüntü, k)      düzeltilmiş = görüntü - arka_plan
-CLAHE: Görüntüyü döşemelere böler, her döşemede histogram eşitler. Kırpma sınırı,
-histogramdaki tepeleri keserek gürültünün aşırı büyütülmesini önler.
+Illumination correction: the background changes slowly and colonies are small. A median
+filter larger than a colony removes the colonies and leaves only the background (the light):
+    background = median(image, k)      corrected = image - background
+CLAHE: splits the image into tiles and equalises the histogram in each tile. The clip limit
+cuts histogram peaks so that noise is not amplified too much.
 """
 import cv2
 import numpy as np
 
 
 def correct_illumination(channel, mask, ksize):
-    """Arka planı ortanca süzgeçle kestirir ve çıkarır (koloniler parlak varsayılır)."""
+    """Estimates the background with a median filter and subtracts it (colonies assumed bright)."""
     filled = channel.copy()
-    filled[mask == 0] = int(np.median(channel[mask > 0]))   # kap dışı karanlık alan kestirimi bozmasın
+    filled[mask == 0] = int(np.median(channel[mask > 0]))   # keep the dark area outside the dish from biasing the estimate
     background = cv2.medianBlur(filled, ksize)
-    corrected = cv2.subtract(filled, background)              # 0'ın altı 0 olur
+    corrected = cv2.subtract(filled, background)              # values below 0 become 0
     corrected[mask == 0] = 0
     return corrected, background
 

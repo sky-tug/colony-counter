@@ -1,8 +1,8 @@
-"""Temel hattı gözle kontrol: ilk N geliştirme görüntüsü için ara aşamaları yan yana kaydeder.
+"""Visual check of the pipeline: saves the intermediate stages side by side for the first N development images.
 
-Panel: girdi | ön işlenmiş kanal | eşik sonrası | temizlenmiş | sonuç (kırmızı: tespit, yeşil: etiket)
-Çalıştırma: python scripts/check_pipeline.py
-Çıktı: results/pipeline_check/<id>.jpg
+Panel: input | preprocessed channel | threshold | cleaned | result (red: detection, green: label)
+Run: python scripts/check_pipeline.py
+Output: results/pipeline_check/<id>.jpg
 """
 import sys
 from pathlib import Path
@@ -39,7 +39,7 @@ def main():
         panel = cv2.hconcat([st["small"], gray3(st["enhanced"]), gray3(st["binary"]),
                              gray3(st["cleaned"]), result])
         cv2.imwrite(str(out_dir / f"{sample_id}.jpg"), panel)
-        print(f"{sample_id}: tahmin={res['count']:4d}  gerçek={len(boxes):4d}  esik={res['threshold']}")
+        print(f"{sample_id}: predicted={res['count']:4d}  true={len(boxes):4d}  threshold={res['threshold']}")
 
 
 if __name__ == "__main__":

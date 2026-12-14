@@ -1,4 +1,4 @@
-"""Görüntü okuma, boyut alma, etiket okuma, ayar dosyası."""
+"""Reading images, labels, splits and the config file."""
 import json
 from pathlib import Path
 
@@ -12,13 +12,13 @@ def load_config(path="config/default.yaml"):
 
 
 def read_split(splits_dir, split):
-    """dev.txt ya da test.txt içindeki görüntü kimliklerini liste olarak döndürür."""
+    """Returns the image ids listed in dev.txt or test.txt."""
     text = (Path(splits_dir) / f"{split}.txt").read_text()
     return [int(line) for line in text.split()]
 
 
 def read_image(root, sample_id):
-    """Renkli görüntüyü okur (OpenCV BGR sırasıyla okur). Boyut dosyadan gelir."""
+    """Reads the colour image (OpenCV uses BGR order). The size comes from the file."""
     path = Path(root) / f"{sample_id}.jpg"
     img = cv2.imread(str(path))
     if img is None:
@@ -27,14 +27,14 @@ def read_image(root, sample_id):
 
 
 def read_boxes(root, sample_id):
-    """Etiket kutularını (x, y, genişlik, yükseklik) listesi olarak döndürür."""
+    """Returns the label boxes as a list of (x, y, width, height)."""
     with open(Path(root) / f"{sample_id}.json") as f:
         d = json.load(f)
     return [(b["x"], b["y"], b["width"], b["height"]) for b in d.get("labels", [])]
 
 
 def resize(img, scale):
-    """Görüntüyü verilen oranla küçültür. INTER_AREA küçültmede örtüşmeyi (aliasing) azaltır."""
+    """Downscales the image by the given factor. INTER_AREA reduces aliasing when shrinking."""
     if scale == 1:
         return img
     return cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)

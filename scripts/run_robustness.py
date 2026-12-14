@@ -1,8 +1,8 @@
-"""Zorluk deneyleri (AS4): gürültü, bulanıklık, kontrast, parlaklık, çözünürlük kaybı.
-Her bozulma türü config'deki seviyelerde uygulanır, geliştirme kümesinde F1 ölçülür.
+"""Robustness experiments (RQ4): noise, blur, contrast, brightness, resolution loss.
+Each degradation is applied at the levels in the config; F1 is measured on the development split.
 
-Çalıştırma: python scripts/run_robustness.py
-Çıktı: results/robustness.csv ve results/robustness.png
+Run: python scripts/run_robustness.py
+Output: results/robustness.csv and results/robustness.png
 """
 import sys
 from pathlib import Path
@@ -20,7 +20,7 @@ from colony import io, evaluate  # noqa: E402
 
 
 def make_degrade(kind, level, seed):
-    """Verilen tür ve seviye için görüntüyü bozan fonksiyon döndürür."""
+    """Returns a function that degrades an image for the given kind and level."""
     rng = np.random.default_rng(seed)
 
     def degrade(img):
@@ -65,13 +65,13 @@ def main():
         ax.plot(range(len(d)), d["F1"], marker="o")
         ax.set_xticks(range(len(d)), [str(v) for v in d["level"]])
         ax.set_title(kind)
-        ax.set_xlabel("seviye")
+        ax.set_xlabel("level")
         ax.grid(alpha=0.3)
     axes[0].set_ylabel("F1 (dev)")
     axes[0].set_ylim(0, 1)
     fig.tight_layout()
     fig.savefig("results/robustness.png", dpi=150)
-    print("\nKaydedildi: results/robustness.csv, results/robustness.png")
+    print("\nSaved: results/robustness.csv, results/robustness.png")
 
 
 if __name__ == "__main__":

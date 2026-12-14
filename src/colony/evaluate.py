@@ -1,15 +1,15 @@
-"""Tespitleri etiketlerle eşleştirme ve ölçütler.
+"""Matching detections to labels, and the metrics.
 
-Eşleştirme kuralı: Bir tespitin merkezi bir etiket kutusunun içine düşüyorsa ve o kutu
-daha önce eşleşmediyse doğru tespit (TP) sayılır. Her kutu en fazla bir kez eşleşir.
-    Kesinlik  = TP / (TP + FP)      -> fazla sayımı ölçer
-    Duyarlılık = TP / (TP + FN)     -> eksik sayımı ölçer
-    F1 = 2 * K * D / (K + D)
+Matching rule: a detection is a true positive (TP) if its centre falls inside a label
+box that has not been matched yet. Each box is matched at most once.
+    Precision = TP / (TP + FP)      -> measures overcounting
+    Recall    = TP / (TP + FN)      -> measures undercounting
+    F1 = 2 * P * R / (P + R)
 """
 
 
 def match(detections, boxes):
-    """TP, FP, FN sayılarını döndürür. detections: x, y içeren sözlükler; boxes: (x, y, w, h)."""
+    """Returns TP, FP, FN. detections: dicts with x, y; boxes: (x, y, w, h)."""
     used = [False] * len(boxes)
     tp = 0
     for d in detections:
@@ -24,7 +24,7 @@ def match(detections, boxes):
 
 
 def summarize(df):
-    """Görüntü başına sonuç tablosundan (gt, pred, tp, fp, fn sütunları) özet ölçütleri hesaplar."""
+    """Computes summary metrics from a per-image results table (columns gt, pred, tp, fp, fn)."""
     err = (df["pred"] - df["gt"]).abs()
     tp, fp, fn = df["tp"].sum(), df["fp"].sum(), df["fn"].sum()
     precision = tp / (tp + fp) if tp + fp else 0.0
@@ -42,9 +42,9 @@ def summarize(df):
 
 
 def evaluate_split(cfg, split, degrade=None):
-    """Bir kümedeki bütün görüntüleri işler, görüntü başına sonuç tablosu döndürür.
+    """Processes every image of a split and returns a per-image results table.
 
-    degrade: isteğe bağlı fonksiyon; görüntüyü işlemeden önce bozar (zorluk deneyleri için).
+    degrade: optional function that degrades the image before processing (robustness experiments).
     """
     import time
     from pathlib import Path

@@ -1,0 +1,13 @@
+# Streamlit settings: dark theme that is easy on the eyes, minimal menu
+[client]
+toolbarMode = "viewer"      # hides the "Deploy" button and the developer menu
+
+[browser]
+gatherUsageStats = false    # do not send usage statistics
+
+[theme]
+base = "dark"
+primaryColor = "#4FC3A1"              # accent colour (selected buttons, sliders)
+backgroundColor = "#0F1B24"           # main background: dark navy
+secondaryBackgroundColor = "#1A2C3A"  # sidebar and boxes
+textColor = "#E6EEF2"                 # text colour: off-white

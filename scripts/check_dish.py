@@ -1,7 +1,7 @@
-"""Kap tespitini gözle kontrol: ilk N geliştirme görüntüsüne bulunan daireyi çizer.
+"""Visual check of dish detection: draws the detected circle on the first N development images.
 
-Çalıştırma: python scripts/check_dish.py
-Çıktı: results/dish_check/<id>.jpg
+Run: python scripts/check_dish.py
+Output: results/dish_check/<id>.jpg
 """
 import sys
 from pathlib import Path
@@ -30,13 +30,13 @@ def main():
         if circle is not None:
             found += 1
             cx, cy, r = map(int, circle)
-            cv2.circle(vis, (cx, cy), r, (0, 0, 255), 2)                 # kırmızı: bulunan kap
+            cv2.circle(vis, (cx, cy), r, (0, 0, 255), 2)                 # red: detected dish
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        cv2.drawContours(vis, contours, -1, (0, 255, 0), 2)              # yeşil: kullanılacak alan
+        cv2.drawContours(vis, contours, -1, (0, 255, 0), 2)              # green: area that will be used
         cv2.imwrite(str(out_dir / f"{sample_id}.jpg"), vis)
-        print(f"{sample_id}: boyut={img.shape[1]}x{img.shape[0]} daire={circle}")
+        print(f"{sample_id}: size={img.shape[1]}x{img.shape[0]} circle={circle}")
 
-    print(f"\nKap bulunan: {found}/{len(ids)}  ->  {out_dir}/")
+    print(f"\nDish found: {found}/{len(ids)}  ->  {out_dir}/")
 
 
 if __name__ == "__main__":

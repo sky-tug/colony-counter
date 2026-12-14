@@ -1,1 +1,1 @@
-"""colony: Petri kabında koloni sayımı."""
+"""colony: counting bacterial colonies on Petri dish images."""

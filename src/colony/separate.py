@@ -1,10 +1,10 @@
-"""Mesafe dönüşümü ve havza dönüşümü ile birbirine değen kolonileri ayırma.
+"""Separating touching colonies with the distance transform and the watershed transform.
 
-1. Mesafe dönüşümü: her ön plan pikseline en yakın arka plan pikseline uzaklık yazılır.
-   Yuvarlak bir koloninin merkezi en uzak noktadır, yani bir tepe olur.
-2. Yerel tepeler işaretçi olarak alınır (her tepe = bir koloni).
-3. Havza dönüşümü -mesafe yüzeyinde işaretçilerden su basar; sular buluştuğu yerde sınır çizilir.
-İşaretçi kullanmadan havza her küçük çukuru ayrı bölge yapar (aşırı bölütleme).
+1. Distance transform: each foreground pixel gets its distance to the nearest background pixel.
+   The centre of a round colony is the farthest point, so it becomes a peak.
+2. Local peaks are taken as markers (each peak = one colony).
+3. Watershed floods the -distance surface from the markers; a boundary is drawn where floods meet.
+Without markers, watershed makes every small minimum its own region (over-segmentation).
 """
 import numpy as np
 from scipy import ndimage
@@ -14,7 +14,7 @@ from skimage.segmentation import watershed
 
 
 def split_touching(binary, min_distance):
-    """İkili maskeden etiket görüntüsü döndürür; değen koloniler ayrı etiket alır."""
+    """Returns a label image from a binary mask; touching colonies get separate labels."""
     fg = binary > 0
     dist = ndimage.distance_transform_edt(fg)
     blobs = label(fg)
